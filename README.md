@@ -1,9 +1,8 @@
 # xv6 · Page tables and file system tests
 
-**Sophie Joseph Awad** · Operating Systems · Alexandria University  
-C · RISC-V · xv6
+*C · RISC-V · Kernel development · Team project*
 
-I implemented recursive page table printing and wrote two user programs to exercise the kernel. This repository preserves my four contributions to our team project. The source snapshots and patches correspond to my original commits, before the team removed the supplemental tests for submission.
+I implemented recursive page table printing and wrote two user programs to exercise the kernel. This repository collects my four original commits as source snapshots and patches. The final team branches omit the supplemental tests, so I’ve included them here alongside the implementation.
 
 ## Page table inspection
 
