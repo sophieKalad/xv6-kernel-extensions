@@ -1,0 +1,66 @@
+diff --git a/kernel/vm.c b/kernel/vm.c
+--- a/kernel/vm.c
++++ b/kernel/vm.c
+@@ -142,9 +142,33 @@ walkaddr(pagetable_t pagetable, uint64 va)
+ 
+ 
+ #if defined(LAB_PGTBL) || defined(SOL_MMAP) || defined(SOL_COW)
++static void
++vmprintwalk(pagetable_t pagetable, int level, uint64 base)
++{
++  static const char *const prefix[] = {" .. .. ..", " .. ..", " .."};
++
++  for(uint i = 0; i < PGSIZE / sizeof(pte_t); i++){
++    pte_t pte = pagetable[i];
++
++    if((pte & PTE_V) == 0)
++      continue;
++
++    uint64 va = base | ((uint64)i << PXSHIFT(level));
++    uint64 pa = PTE2PA(pte);
++
++    printf("%s%p: pte %p pa %p\n", prefix[level],
++           (void *)va, (void *)pte, (void *)pa);
++
++    if(level > 0 && (pte & (PTE_R | PTE_W | PTE_X)) == 0)
++      vmprintwalk((pagetable_t)pa, level - 1, va);
++  }
++}
++
+ void
+-vmprint(pagetable_t pagetable) {
+-  // your code here
++vmprint(pagetable_t pagetable)
++{
++  printf("page table %p\n", (void *)pagetable);
++  vmprintwalk(pagetable, 2, 0);
+ }
+ #endif
+ 
+diff --git a/Makefile b/Makefile
+--- a/Makefile
++++ b/Makefile
+@@ -290,6 +290,8 @@ ifeq ($(LAB),syscall)
+ 	UEXTRA += user/exec.sh
+ endif
+ 
++UPROGS += $U/_pgtblcheck
++
+ fs.img: mkfs/mkfs README $(UEXTRA) $(UPROGS)
+ 	mkfs/mkfs fs.img README $(UEXTRA) $(UPROGS)
+ 
+diff --git a/user/pgtblcheck.c b/user/pgtblcheck.c
+new file mode 100644
+--- /dev/null
++++ b/user/pgtblcheck.c
+@@ -0,0 +1,10 @@
++#include "kernel/types.h"
++#include "user/user.h"
++
++int main(void)
++{
++  printf("Page table test start\n");
++  kpgtbl();
++  printf("Page table test completed\n");
++  exit(0);
++}
